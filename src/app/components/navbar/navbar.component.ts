@@ -13,6 +13,7 @@ export class NavbarComponent {
 
   navItems = [
     { label: 'Início', section: 'hero' },
+    { label: 'Presentes 🎄', section: 'natal-presentes' },
     { label: 'Sobre', section: 'about' },
     { label: 'Categorias', section: 'categories' },
     { label: 'Produtos', section: 'products' },

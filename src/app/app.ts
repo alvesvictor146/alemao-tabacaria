@@ -10,6 +10,7 @@ import { CtaComponent } from './components/cta/cta.component';
 import { LocationComponent } from './components/location/location.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { PromotionComponent } from './components/promotion/promotion.component';
+import { ChristmasClickCollectComponent } from './components/christmas-click-collect/christmas-click-collect.component';
 
 @Component({
   selector: 'app-root',
@@ -25,7 +26,8 @@ import { PromotionComponent } from './components/promotion/promotion.component';
     CtaComponent,
     LocationComponent,
     FooterComponent,
-    PromotionComponent
+    PromotionComponent,
+    ChristmasClickCollectComponent
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss'

@@ -1,0 +1,341 @@
+<section id="natal-presentes" class="natal">
+  <!-- Christmas String Lights -->
+  <div class="natal__lights" aria-hidden="true">
+    @for (light of lights; track light) {
+      <span class="natal__bulb"></span>
+    }
+  </div>
+
+  <!-- Subtle Snowfall Decoration -->
+  <div class="natal__snow" aria-hidden="true">
+    @for (flake of snowflakes; track flake) {
+      <span class="natal__flake">❄</span>
+    }
+  </div>
+
+  <div class="natal__container">
+    <!-- Section Header -->
+    <div class="section-header natal__header" appScrollAnimate>
+      <div class="natal__ribbon">
+        <span>🎄</span>
+        <span>Especial de Natal • Click &amp; Collect</span>
+        <span>🎁</span>
+      </div>
+      <h2 class="section-title">
+        Presentes de <span class="natal__title-highlight">Natal</span>
+      </h2>
+      <p class="natal__subtitle">
+        Garanta presentes exclusivos com desconto no Pix, envie o código pelo WhatsApp e retire sem fila na loja!
+      </p>
+      <div class="natal__divider">
+        <span>✦</span>
+      </div>
+    </div>
+
+    <!-- How Click & Collect Works -->
+    <div class="natal__steps" appScrollAnimate>
+      <div class="natal__step">
+        <div class="natal__step-num">1</div>
+        <div class="natal__step-icon">🎁</div>
+        <h4>Escolha os Presentes</h4>
+        <p>Selecione os itens promocionais de Natal na sua sacola.</p>
+      </div>
+      <div class="natal__step">
+        <div class="natal__step-num">2</div>
+        <div class="natal__step-icon">💠</div>
+        <h4>Pague via Pix</h4>
+        <p>Gere seu Código + QR Code de retirada e faça o Pix da loja.</p>
+      </div>
+      <div class="natal__step">
+        <div class="natal__step-num">3</div>
+        <div class="natal__step-icon">💬</div>
+        <h4>Envie no WhatsApp</h4>
+        <p>Envie o código e o comprovante para (11) 97898-3661.</p>
+      </div>
+      <div class="natal__step">
+        <div class="natal__step-num">4</div>
+        <div class="natal__step-icon">🏪</div>
+        <h4>Retire na Loja</h4>
+        <p>Diga seu nome e apresente seu código ou QR Code no balcão.</p>
+      </div>
+    </div>
+
+    <!-- Top Actions: Category Filter + Saved Orders -->
+    <div class="natal__toolbar">
+      <div class="natal__filters" role="tablist" aria-label="Filtrar presentes por categoria">
+        @for (cat of categories; track cat) {
+          <button
+            class="natal__filter-btn"
+            [class.active]="selectedCategory() === cat"
+            (click)="selectCategory(cat)">
+            {{ cat }}
+          </button>
+        }
+      </div>
+
+      @if (savedOrders().length > 0) {
+        <button class="natal__saved-btn" (click)="openSavedOrders()">
+          🎟️ Meus Códigos de Retirada ({{ savedOrders().length }})
+        </button>
+      }
+    </div>
+
+    <!-- Products Grid -->
+    <div class="natal__grid">
+      @for (product of filteredProducts(); track product.id; let i = $index) {
+        <article
+          class="natal__card"
+          [class.natal__card--featured]="product.featured"
+          [class.in-cart]="getQuantity(product.id) > 0"
+          appScrollAnimate
+          [animationDelay]="(i % 4 * 0.08) + 's'">
+          <!-- Christmas Badge -->
+          <div class="natal__card-badge" [class.natal__card-badge--featured]="product.featured">
+            {{ product.badge }}
+          </div>
+
+          <!-- Product Image -->
+          <div class="natal__card-image">
+            <img [src]="product.image" [alt]="product.name" loading="lazy">
+          </div>
+
+          <!-- Product Body -->
+          <div class="natal__card-body">
+            <span class="natal__card-category">{{ product.category }}</span>
+            <h3 class="natal__card-name">{{ product.name }}</h3>
+
+            <ul class="natal__card-highlights">
+              @for (item of product.highlights; track item) {
+                <li>✓ {{ item }}</li>
+              }
+            </ul>
+
+            <div class="natal__card-pricing">
+              <span class="natal__price-old">De R$ {{ formatCurrency(product.oldPrice) }}</span>
+              <div class="natal__price-new">
+                <span class="natal__price-label">No Pix:</span>
+                <strong>R$ {{ formatCurrency(product.price) }}</strong>
+              </div>
+            </div>
+
+            <!-- Add / Quantity Controls -->
+            <div class="natal__card-actions">
+              @if (getQuantity(product.id) === 0) {
+                <button class="natal__add-btn" (click)="addToCart(product)">
+                  <span>🎁</span> Adicionar ao Presente
+                </button>
+              } @else {
+                <div class="natal__qty-control">
+                  <button
+                    class="natal__qty-btn"
+                    (click)="decrementItem(product.id)"
+                    aria-label="Remover uma unidade">
+                    −
+                  </button>
+                  <span class="natal__qty-value">{{ getQuantity(product.id) }} na sacola</span>
+                  <button
+                    class="natal__qty-btn"
+                    (click)="addToCart(product)"
+                    aria-label="Adicionar mais uma unidade">
+                    +
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+
+    <!-- Floating / Sticky Christmas Bag Bar -->
+    @if (totalItems() > 0) {
+      <div class="natal__bag-bar">
+        <div class="natal__bag-info">
+          <div class="natal__bag-icon">🛍️</div>
+          <div>
+            <strong>{{ totalItems() }} {{ totalItems() === 1 ? 'presente selecionado' : 'presentes selecionados' }}</strong>
+            <span>
+              Total no Pix: <b>R$ {{ formatCurrency(cartTotal()) }}</b>
+              <em class="natal__bag-savings"> (Economia de R$ {{ formatCurrency(cartSavings()) }})</em>
+            </span>
+          </div>
+        </div>
+        <div class="natal__bag-actions">
+          <button class="natal__bag-clear" (click)="clearCart()">Limpar</button>
+          <button class="natal__bag-checkout" (click)="openCheckout()">
+            Finalizar Compra →
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Checkout & QR Code Modal -->
+  @if (isCheckoutOpen()) {
+    <div class="natal__modal-backdrop" (click)="closeModals()">
+      <div class="natal__modal" (click)="$event.stopPropagation()">
+        <button class="natal__modal-close" (click)="closeModals()" aria-label="Fechar">✕</button>
+
+        @if (!activeOrder()) {
+          <!-- Step: Review Bag & Enter Name -->
+          <div class="natal__modal-header">
+            <span class="natal__modal-tag">🎄 Click &amp; Collect de Natal</span>
+            <h3>Finalizar Pedido para Retirada</h3>
+            <p>Informe seu nome para gerarmos seu código e QR Code de validação na loja.</p>
+          </div>
+
+          <div class="natal__order-items">
+            @for (item of cart(); track item.product.id) {
+              <div class="natal__order-item">
+                <img [src]="item.product.image" [alt]="item.product.name">
+                <div class="natal__order-item-info">
+                  <strong>{{ item.product.name }}</strong>
+                  <span>{{ item.quantity }}x R$ {{ formatCurrency(item.product.price) }}</span>
+                </div>
+                <div class="natal__order-item-qty">
+                  <button (click)="decrementItem(item.product.id)">−</button>
+                  <span>{{ item.quantity }}</span>
+                  <button (click)="addToCart(item.product)">+</button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="natal__order-summary">
+            <div>
+              <span>Economia de Natal</span>
+              <span class="natal__summary-save">- R$ {{ formatCurrency(cartSavings()) }}</span>
+            </div>
+            <div class="natal__summary-total">
+              <span>Total a pagar no Pix</span>
+              <strong>R$ {{ formatCurrency(cartTotal()) }}</strong>
+            </div>
+          </div>
+
+          <div class="natal__form">
+            <label for="natal-customer-name">Seu Nome Completo (para retirada na loja) *</label>
+            <input
+              id="natal-customer-name"
+              type="text"
+              [(ngModel)]="customerName"
+              placeholder="Ex: João Silva"
+              maxlength="60"
+              (keyup.enter)="generateOrder()">
+
+            <label for="natal-customer-notes">Observação (opcional)</label>
+            <input
+              id="natal-customer-notes"
+              type="text"
+              [(ngModel)]="customerNotes"
+              placeholder="Ex: Embrulhar para presente / Cor preferida"
+              maxlength="100">
+
+            @if (formError()) {
+              <p class="natal__form-error">⚠️ {{ formError() }}</p>
+            }
+
+            <button
+              class="natal__generate-btn"
+              [disabled]="isGenerating()"
+              (click)="generateOrder()">
+              {{ isGenerating() ? 'Gerando QR Code...' : 'Gerar Código e QR Code de Retirada 🎟️' }}
+            </button>
+          </div>
+        } @else {
+          <!-- Step: Generated Pix + QR Code + WhatsApp -->
+          @let order = activeOrder()!;
+          <div class="natal__voucher">
+            <div class="natal__voucher-header">
+              <span class="natal__modal-tag">✅ Pedido Gerado!</span>
+              <h3>Seu Voucher de Retirada</h3>
+              <p>Faça o Pix, envie o código no WhatsApp e apresente este QR Code ou Código na loja.</p>
+            </div>
+
+            <div class="natal__voucher-grid">
+              <!-- QR Code + Code -->
+              <div class="natal__voucher-qr-box">
+                <img [src]="order.qrDataUrl" [alt]="'QR Code ' + order.code" class="natal__qr-img">
+                <div class="natal__pickup-code">
+                  <span>Código de Retirada</span>
+                  <strong>{{ order.code }}</strong>
+                  <button class="natal__copy-mini" (click)="copyOrderCode(order.code)">
+                    {{ codeCopied() ? '✓ Copiado!' : 'Copiar Código' }}
+                  </button>
+                </div>
+                <p class="natal__voucher-customer">
+                  Retirada em nome de: <strong>{{ order.customerName }}</strong>
+                </p>
+              </div>
+
+              <!-- Pix + WhatsApp Instructions -->
+              <div class="natal__voucher-pay-box">
+                <div class="natal__pix-box">
+                  <span class="natal__pix-label">1. Pague via Pix</span>
+                  <div class="natal__pix-value">Total: <strong>R$ {{ formatCurrency(order.total) }}</strong></div>
+                  <div class="natal__pix-key-row">
+                    <span>Chave Pix (Celular): <strong>{{ PIX_KEY }}</strong></span>
+                    <button (click)="copyPixKey()">
+                      {{ pixCopied() ? '✓ Copiado!' : 'Copiar Chave' }}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="natal__whats-box">
+                  <span class="natal__pix-label">2. Envie o Código + Comprovante</span>
+                  <p>
+                    Clique abaixo para enviar seu código <strong>{{ order.code }}</strong> para o WhatsApp da loja e anexe o comprovante do Pix.
+                  </p>
+                  <button class="natal__whats-btn" (click)="sendOrderToWhatsApp(order)">
+                    Enviar Código pelo WhatsApp 💬
+                  </button>
+                </div>
+
+                <div class="natal__pickup-box">
+                  <span class="natal__pix-label">3. Validação na Loja</span>
+                  <p>
+                    📍 Av. Nagib Farah Maluf, 1105 — Após separarmos seu pedido, é só falar seu nome e mostrar o código ou QR Code!
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="natal__voucher-footer">
+              <button class="natal__secondary-btn" (click)="downloadQrCode(order)">
+                ⬇️ Baixar QR Code
+              </button>
+              <button class="natal__secondary-btn" (click)="startNewOrder()">
+                🎁 Fazer Novo Pedido
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Saved Orders Modal -->
+  @if (isSavedOrdersOpen()) {
+    <div class="natal__modal-backdrop" (click)="closeModals()">
+      <div class="natal__modal" (click)="$event.stopPropagation()">
+        <button class="natal__modal-close" (click)="closeModals()" aria-label="Fechar">✕</button>
+        <div class="natal__modal-header">
+          <span class="natal__modal-tag">🎟️ Seus Pedidos Salvos</span>
+          <h3>Códigos de Retirada</h3>
+          <p>Clique em um pedido para abrir o QR Code e apresentar na loja.</p>
+        </div>
+
+        <div class="natal__saved-list">
+          @for (order of savedOrders(); track order.code) {
+            <div class="natal__saved-item" (click)="viewSavedOrder(order)">
+              <div>
+                <strong>{{ order.code }} — {{ order.customerName }}</strong>
+                <span>{{ order.items.length }} {{ order.items.length === 1 ? 'item' : 'itens' }} • R$ {{ formatCurrency(order.total) }} • {{ order.createdAt }}</span>
+              </div>
+              <span class="natal__saved-open">Ver QR Code →</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</section>
